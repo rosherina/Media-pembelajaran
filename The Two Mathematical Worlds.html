@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Two Mathematical Worlds</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Outfit:wght@300;400;500&display=swap">
+<style>
+:root{--bg:#04050f;--g1:#2f7bff;--g2:#22e0ff;--h1:#7b3bff;--h2:#c06bff;--ink:#e9ecff;--mute:#8d93c4;
+--serif:'Fraunces',Georgia,'Times New Roman',serif;--sans:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden}
+body{display:grid;place-items:center}
+#stage{position:relative;width:min(100vw,calc((100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*16/9));aspect-ratio:16/9;container-type:size;overflow:hidden;
+background:radial-gradient(60% 80% at 22% 50%,rgba(47,123,255,.16),transparent 70%),radial-gradient(60% 80% at 78% 50%,rgba(123,59,255,.18),transparent 70%),#04050f}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+/* volumetric light */
+.beam{position:absolute;top:-10%;width:30%;height:130%;filter:blur(2.2cqw);opacity:0;transition:opacity 3s ease 1s;pointer-events:none;mix-blend-mode:screen}
+.beam.g{left:4%;background:linear-gradient(105deg,transparent 20%,rgba(34,224,255,.16) 50%,transparent 80%);transform:skewX(-8deg)}
+.beam.h{right:4%;background:linear-gradient(75deg,transparent 20%,rgba(192,107,255,.17) 50%,transparent 80%);transform:skewX(8deg)}
+.on .beam{opacity:1}
+/* worlds */
+.world{position:absolute;top:50%;width:24cqw;height:24cqw;border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.3);
+transition:left 1.4s cubic-bezier(.6,.05,.2,1),top 1.4s cubic-bezier(.6,.05,.2,1),width 1.4s cubic-bezier(.6,.05,.2,1),height 1.4s cubic-bezier(.6,.05,.2,1),opacity 2s ease,transform 2.4s cubic-bezier(.2,.8,.2,1)}
+.world.g{left:20%}.world.h{left:80%}
+.on .world{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.float{position:absolute;inset:0;animation:bob 7s ease-in-out infinite}
+.world.h .float{animation-delay:-3.5s}
+@keyframes bob{50%{transform:translateY(-1.6cqw)}}
+.orb{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;overflow:hidden}
+.g .orb{background:radial-gradient(circle at 32% 28%,#bff6ff 0,#22e0ff 14%,#2f7bff 50%,#0a1a5c 82%,#050b2e 100%);box-shadow:0 0 5cqw rgba(34,224,255,.45),0 0 14cqw rgba(47,123,255,.35),inset -2cqw -2cqw 4cqw rgba(0,10,60,.7)}
+.h .orb{background:radial-gradient(circle at 32% 28%,#f1d6ff 0,#c06bff 14%,#7b3bff 50%,#2a0e66 82%,#12062e 100%);box-shadow:0 0 5cqw rgba(192,107,255,.45),0 0 14cqw rgba(123,59,255,.38),inset -2cqw -2cqw 4cqw rgba(25,0,60,.7)}
+.orb::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.55),transparent 28%)}
+.sym{position:absolute;font-family:var(--serif);color:rgba(255,255,255,.55);font-size:2.2cqw;animation:drift 9s ease-in-out infinite}
+@keyframes drift{50%{transform:translateY(-.8cqw);opacity:.3}}
+.letter{position:relative;z-index:2;font-family:var(--serif);font-weight:300;font-size:10cqw;line-height:1;text-shadow:0 0 2cqw rgba(255,255,255,.7)}
+.ring{position:absolute;left:-14%;right:-14%;top:38%;bottom:38%;border-radius:50%;border:.14cqw solid;transform:rotate(-16deg);animation:spin 14s linear infinite}
+.g .ring{border-color:rgba(34,224,255,.55);box-shadow:0 0 1.4cqw rgba(34,224,255,.6)}
+.h .ring{border-color:rgba(192,107,255,.55);box-shadow:0 0 1.4cqw rgba(192,107,255,.6);transform:rotate(16deg)}
+@keyframes spin{50%{top:34%;bottom:34%}}
+.wname{position:absolute;left:50%;top:108%;transform:translateX(-50%);white-space:nowrap;text-align:center;font-family:var(--serif);font-size:1.7cqw;opacity:0;transition:opacity 1s .2s}
+.wname small{display:block;font-family:var(--sans);font-size:1.15cqw;color:var(--mute);margin-top:.3cqw;letter-spacing:.04em}
+.g .wname b{color:var(--g2);font-weight:500}.h .wname b{color:var(--h2);font-weight:500}
+.s0.title-in .wname{opacity:1}
+/* bridge gap */
+#gap{position:absolute;left:36%;right:36%;top:50%;height:0;border-top:.15cqw dashed rgba(180,190,255,.28);opacity:0;transition:opacity 2s;}
+.on #gap{opacity:1;animation:pulse 3.4s ease-in-out infinite}
+@keyframes pulse{50%{border-top-color:rgba(180,190,255,.08)}}
+#gapq{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--serif);font-size:3.2cqw;color:rgba(200,205,255,.5);opacity:0;transition:opacity 2s 1s;animation:pulse 3.4s infinite}
+.s0 #gapq{opacity:1}
+body:not(.s0-b) #gapq{opacity:0}
+/* scenes */
+.scene{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .9s ease}
+.scene.act{opacity:1;pointer-events:auto}
+#sc0{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:7.5cqw}
+#title{text-align:center;opacity:0;transform:translateY(1cqw);transition:opacity 2s,transform 2s}
+#title .kicker{font-size:1.35cqw;color:var(--mute);font-weight:300;letter-spacing:.12em}
+#title h1{font-family:var(--serif);font-weight:300;font-size:4.6cqw;line-height:1.08;margin:.6cqw 0 .9cqw;background:linear-gradient(90deg,var(--g2),#fff 48%,var(--h2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 1.2cqw rgba(160,140,255,.35))}
+#title p{font-family:var(--serif);font-style:italic;font-weight:300;font-size:1.7cqw;color:#c9cdf5}
+.title-in #title{opacity:1;transform:none}
+#start{position:absolute;bottom:13cqw;left:50%;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity 1.4s,box-shadow .4s;
+font:400 1.5cqw var(--sans);color:#fff;padding:1cqw 3cqw;border-radius:99cqw;cursor:pointer;border:.12cqw solid transparent;
+background:linear-gradient(#0a0c24,#0a0c24) padding-box,linear-gradient(90deg,var(--g2),var(--h2)) border-box;box-shadow:0 0 2cqw rgba(140,130,255,.35)}
+.btn-in #start{opacity:1;pointer-events:auto}
+#start:hover{box-shadow:0 0 3.4cqw rgba(160,150,255,.7)}
+/* other scenes: worlds shrink to corners */
+.mini .world{top:15%;width:11cqw;height:11cqw}
+.mini .world.g{left:9%}.mini .world.h{left:91%}
+.mini .wname{opacity:0!important}
+.mini #gap{left:14.5%;right:14.5%;top:15%}
+.mini #gapq{opacity:0!important}
+.card{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:54cqw;text-align:center;padding:3.4cqw 4cqw;border-radius:1.6cqw;
+background:linear-gradient(135deg,rgba(47,123,255,.1),rgba(123,59,255,.12));border:.1cqw solid rgba(170,175,255,.22);backdrop-filter:blur(1.2cqw);-webkit-backdrop-filter:blur(1.2cqw)}
+.card h2{font-family:var(--serif);font-weight:300;font-size:3.2cqw;margin-bottom:1cqw}
+.card p{font-size:1.5cqw;line-height:1.6;color:#c4c9f0;font-weight:300}
+.card .tag{display:inline-block;margin-top:1.8cqw;font-size:1.2cqw;color:var(--mute);border:.1cqw solid rgba(170,175,255,.25);padding:.4cqw 1.3cqw;border-radius:99cqw}
+/* navigation */
+#nav{position:absolute;left:0;right:0;bottom:2.4cqw;display:flex;align-items:center;justify-content:center;gap:1.6cqw;opacity:0;transition:opacity 1.2s}
+.nav-in #nav{opacity:1}
+.arrow{width:3.4cqw;height:3.4cqw;border-radius:50%;border:.1cqw solid rgba(170,175,255,.35);background:rgba(10,12,36,.6);color:var(--ink);font-size:1.5cqw;cursor:pointer;transition:.3s}
+.arrow:hover:not(:disabled){box-shadow:0 0 1.6cqw rgba(160,150,255,.6);border-color:#bfc4ff}
+.arrow:disabled{opacity:.25;cursor:default}
+#steps{display:flex;gap:.5cqw;padding:.6cqw .8cqw;border-radius:99cqw;background:rgba(10,12,36,.55);border:.1cqw solid rgba(170,175,255,.18)}
+.step{position:relative;border:0;background:none;color:var(--mute);font:400 1cqw var(--sans);padding:.6cqw .75cqw;border-radius:99cqw;cursor:pointer;transition:.4s;white-space:nowrap}
+.step:hover{color:#fff}
+.step.act{color:#fff;background:linear-gradient(90deg,rgba(34,224,255,.28),rgba(192,107,255,.3));box-shadow:0 0 1.6cqw rgba(150,140,255,.45)}
+.step.done::after{content:"";position:absolute;left:50%;bottom:.15cqw;width:.35cqw;height:.35cqw;margin-left:-.18cqw;border-radius:50%;background:var(--g2)}
+button:focus-visible{outline:.2cqw solid #fff;outline-offset:.2cqw}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+
+#br{position:absolute;left:14.5%;right:14.5%;top:15%;height:.45cqw;margin-top:-.22cqw;border-radius:9cqw;background:linear-gradient(90deg,#22e0ff,#fff 50%,#c06bff);box-shadow:0 0 1.6cqw rgba(160,150,255,.8),0 0 5cqw rgba(160,150,255,.4);opacity:0;transform:scaleX(0);transition:opacity 1.6s,transform 2s,top 1.4s,left 1.4s,right 1.4s;pointer-events:none}
+.bridge #br{opacity:1;transform:scaleX(1)}.bridge:not(.mini) #br{top:50%;left:33%;right:33%}.bridge #gap{opacity:0!important}
+#br::after{content:"";position:absolute;top:-.28cqw;width:1cqw;height:1cqw;border-radius:50%;background:#fff;box-shadow:0 0 1.6cqw #fff;animation:run 3s linear infinite}
+@keyframes run{from{left:0}to{left:100%}}
+.go #start{opacity:0!important;pointer-events:none}.go .wname{opacity:0!important}
+#vis{position:absolute;left:9cqw;right:9cqw;top:17cqw;height:25cqw;font-size:1.35cqw;line-height:1.4;color:#d8dcff;pointer-events:none}
+#cap{position:absolute;left:8cqw;right:8cqw;bottom:7cqw;height:5.6cqw;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.25cqw;line-height:1.4;color:#eceeff;text-shadow:0 .1cqw .8cqw #000;background:linear-gradient(transparent,rgba(4,5,15,.8) 40%);opacity:0;transition:opacity .6s;z-index:2}
+#cap.show{opacity:1}
+#ctl{position:absolute;top:1.6cqw;left:50%;transform:translateX(-50%);display:flex;gap:1cqw;opacity:0;transition:opacity 1.2s;z-index:3}
+.nav-in #ctl{opacity:1}#ctl .arrow{width:3cqw;height:3cqw;font-size:1.2cqw}#vo:not(.on){opacity:.45}
+.r{opacity:0;transform:translateY(1cqw);transition:opacity .8s var(--d,0s),transform .8s var(--d,0s);pointer-events:none}
+.r.in{opacity:1;transform:none;pointer-events:auto}
+.q{opacity:0;display:inline-block;transition:opacity .7s calc(var(--d)*1s)}.in .q{opacity:1}
+sup{font-size:.65em;line-height:0}.gc{color:#5fe6ff;text-shadow:0 0 1cqw rgba(34,224,255,.6)}.hc{color:#d9a6ff;text-shadow:0 0 1cqw rgba(192,107,255,.6)}
+.m{font-family:var(--serif);font-size:1.9cqw}.big{font-size:2.5cqw}.xl{font-size:4.4cqw}
+.gt{background:linear-gradient(90deg,#22e0ff,#fff,#c06bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+h3{font-family:var(--serif);font-weight:400;font-size:1.9cqw;margin-bottom:.5cqw}h3 small{font-size:1.1cqw;font-family:var(--sans);color:var(--mute);margin-left:.6cqw}
+.pn{padding:1.2cqw 1.6cqw;border-radius:1.1cqw;background:linear-gradient(135deg,rgba(40,50,120,.28),rgba(60,30,120,.28));border:.1cqw solid rgba(170,175,255,.22)}
+.pn.g{border-color:rgba(34,224,255,.45);box-shadow:0 0 2cqw rgba(34,224,255,.12)}.pn.h{border-color:rgba(192,107,255,.5);box-shadow:0 0 2cqw rgba(192,107,255,.14)}
+.pn small,small{display:block;color:var(--mute);font-size:1.1cqw}.pn p{margin:.3cqw 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:2cqw;align-items:start}.col{display:flex;flex-direction:column;gap:1cqw}
+.stk{display:flex;flex-direction:column;align-items:center;gap:1.2cqw;height:100%;text-align:center}
+.abs{position:absolute;left:0;right:0;bottom:0;text-align:center;color:#b9beee}
+.path{font-size:1.9cqw;font-family:var(--serif);display:flex;gap:1.2cqw;align-items:center;justify-content:center}.path small{margin-right:1cqw}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4cqw;width:100%;text-align:left}
+.prf{line-height:1.7;text-align:left}.meet{padding:.6cqw 2cqw;border-radius:9cqw;border:.1cqw solid rgba(200,200,255,.4);box-shadow:0 0 2.5cqw rgba(170,150,255,.45)}
+.badge{display:inline-block;padding:.6cqw 2cqw;border-radius:9cqw;font-size:1.5cqw;background:linear-gradient(90deg,rgba(34,224,255,.3),rgba(192,107,255,.35));box-shadow:0 0 2.4cqw rgba(160,150,255,.6)}
+.tg{display:inline-block;padding:.45cqw 1.1cqw;border-radius:9cqw;border:.1cqw solid rgba(170,175,255,.35);background:rgba(20,22,60,.6);font-size:1.2cqw}.tgs{display:flex;flex-wrap:wrap;gap:.7cqw}.tgs.v{flex-direction:column;align-items:flex-start}
+.mp{height:14cqw}.mp.s{height:11cqw}.mp svg{width:100%;height:100%;overflow:visible}
+.ed{fill:none;stroke:url(#gr);stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s ease}.in .ed{stroke-dashoffset:0}
+.ed.hot{stroke-width:3.5}.ed.sel{stroke:#fff;stroke-width:3.5}
+.nd{cursor:pointer;pointer-events:all}.nd circle{stroke-width:1.6;fill:#0a0c24}.nd.l circle{stroke:#22e0ff}.nd.rr circle{stroke:#c06bff}
+.nd text{fill:#fff;font-size:11px;text-anchor:middle;font-family:var(--serif)}.nd.dim{opacity:.4}.nd.dim circle{stroke-dasharray:3 3}.nd.sel circle{fill:#4a3bb0;filter:drop-shadow(0 0 5px #fff)}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:1cqw;width:100%;font-size:1.15cqw;text-align:left}
+.stack{display:grid;height:100%;place-items:center}.stack>.r{grid-area:1/1;width:100%}
+.qa{font-size:1.5cqw}.qa .ans{margin-top:1cqw;padding-top:1cqw;border-top:.1cqw solid rgba(170,175,255,.25);font-size:1.4cqw;line-height:1.7}
+.cdn{height:.5cqw;border-radius:9cqw;background:rgba(255,255,255,.12);overflow:hidden;margin-top:.8cqw}.cdn i{display:block;height:100%;background:linear-gradient(90deg,#22e0ff,#c06bff);transform-origin:left;transition:transform 8s linear}.in .cdn i{transform:scaleX(0)}
+.sum{list-style:none;padding:0;font-size:1.5cqw;line-height:2.1}.sum li::before{content:"✦ ";color:var(--g2)}
+.quote{font-family:var(--serif);font-style:italic;font-size:2.6cqw;text-align:center;max-width:62cqw;margin:auto}.end{text-align:center;color:#c9cdf5}
+</style>
+</head>
+<body>
+<main id="stage" class="s0">
+  <canvas id="cv"></canvas>
+  <div class="beam g"></div><div class="beam h"></div>
+  <div id="gap"></div><div id="gapq">?</div>
+
+  <div class="world g"><div class="float">
+    <div class="orb"><span class="sym" style="left:20%;top:62%">+</span><span class="sym" style="left:68%;top:24%;animation-delay:-3s">3</span><span class="sym" style="left:70%;top:68%;animation-delay:-6s">−2</span><span class="letter">G</span></div>
+    <div class="ring"></div>
+    <div class="wname"><b>Dunia G</b><small>(ℤ, +)</small></div>
+  </div></div>
+
+  <div class="world h"><div class="float">
+    <div class="orb"><span class="sym" style="left:22%;top:26%">×</span><span class="sym" style="left:66%;top:60%;animation-delay:-3s">8</span><span class="sym" style="left:24%;top:68%;animation-delay:-6s">¼</span><span class="letter">H</span></div>
+    <div class="ring"></div>
+    <div class="wname"><b>Dunia H</b><small>(ℝ⁺, ×)</small></div>
+  </div></div>
+
+  <section class="scene act" id="sc0">
+    <div id="title">
+      <div class="kicker">Struktur Aljabar · Homomorfisma Grup</div>
+      <h1>The Two Mathematical Worlds</h1>
+      <p>A Journey into Group Homomorphism</p>
+    </div>
+    <button id="start">Mulai perjalanan</button>
+  </section>
+  <div id="br"></div><div id="vis"></div><div id="cap"></div><div id="ctl"><button class="arrow" id="pl" aria-label="Putar atau jeda">▶</button><button class="arrow" id="vo" aria-label="Narasi suara">🔊</button></div>
+
+  <nav id="nav" aria-label="Navigasi bagian">
+    <button class="arrow" id="prev" aria-label="Bagian sebelumnya">‹</button>
+    <div id="steps"></div>
+    <button class="arrow" id="next" aria-label="Bagian berikutnya">›</button>
+  </nav>
+</main>
+<script>
+const st=document.getElementById('stage'),steps=document.getElementById('steps'),prev=document.getElementById('prev'),next=document.getElementById('next'),vis=document.getElementById('vis'),cap=document.getElementById('cap'),pl=document.getElementById('pl'),vo=document.getElementById('vo'),SS=window.speechSynthesis;
+let cur=0,K=-1,playing=false,voice=false,TM,tok=0,openingDone=false,fade=0,T=[];const seen=new Set([0]);
+const E=(s,h,e,c='',d=0)=>`<div class="r ${c}" data-s="${s}"${e!=null?` data-e="${e}"`:''} style="--d:${d}s">${h}</div>`;
+const Q=(d,h)=>`<span class="q" style="--d:${d}">${h}</span>`,G=t=>`<span class="gc">${t}</span>`,Hh=t=>`<span class="hc">${t}</span>`;
+const MAP=(L,R,ed,dim=[])=>{const y=(n,i)=>200/n*(i+.5),r=n=>Math.min(15,100/n-3);
+const nd=(a,x,c,f)=>a.map((t,i)=>`<g class="nd ${c}${f.includes(i)?' dim':''}" data-i="${i}"><circle cx="${x}" cy="${y(a.length,i)}" r="${r(a.length)}"/><text x="${x}" y="${y(a.length,i)+3.5}">${t}</text></g>`).join('');
+return `<svg viewBox="0 0 300 200"><defs><linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="60" x2="240"><stop offset="0" stop-color="#22e0ff"/><stop offset="1" stop-color="#c06bff"/></linearGradient></defs>`+ed.map(([i,j,h],n)=>`<path class="ed${h?' hot':''}" pathLength="1" d="M${60+r(L.length)} ${y(L.length,i)}L${240-r(R.length)} ${y(R.length,j)}" data-e="${i}-${j}" style="transition-delay:${.2+n*.2}s"/>`).join('')+nd(L,60,'l',[])+nd(R,240,'rr',dim)+`</svg>`};
+const QA=(s,q,a)=>E(s,`<div class="pn qa">${q}${E(s,`<div class="cdn"><i></i></div>`,s)}${E(s+1,`<div class="ans">${a}</div>`)}</div>`,s+1);
+const SC=[
+["Awal",["Pada mulanya ada ruang yang gelap dan sunyi. Lalu dua dunia matematika muncul, terpisah oleh kekosongan: Dunia G dan Dunia H.","Setiap dunia memiliki aturan operasinya sendiri. Dunia G memakai operasi bintang, sedangkan Dunia H memakai operasi lingkaran.","Pertanyaannya: dapatkah dua grup yang berbeda ini dihubungkan, tanpa merusak aturan operasinya?"],()=>""],
+["Dua Grup",["Kita mulai dari Dunia G: sebuah grup dengan operasi biner bintang. Contohnya bilangan bulat dengan penjumlahan, misalnya tiga ditambah empat sama dengan tujuh.","Dunia H adalah grup dengan operasi biner lingkaran. Kita ambil contoh bilangan real positif dengan perkalian, misalnya dua kali empat sama dengan delapan.","Perhatikan, elemen dan aturan di kedua dunia berbeda. Setiap grup hanya tunduk pada operasinya masing-masing."],
+()=>`<div class="cols">`+E(0,`<div class="pn g"><h3>${G('Dunia G')}</h3><p>Grup <b>G</b> dengan operasi biner <b>*</b></p><div class="m">… −2, −1, 0, 1, 2 …</div><div class="m big">3 + 4 = 7</div><small>contoh: (ℤ, +)</small></div>`)+E(1,`<div class="pn h"><h3>${Hh('Dunia H')}</h3><p>Grup <b>H</b> dengan operasi biner <b>∘</b></p><div class="m">¼, ½, 1, 2, 4, 8 …</div><div class="m big">2 × 4 = 8</div><small>contoh: (ℝ⁺, ×)</small></div>`)+`</div>`+E(2,`Elemen berbeda · aturan berbeda · setiap grup patuh pada operasinya sendiri`,null,'abs')],
+["Jembatan",["Sekarang muncul sebuah jembatan cahaya. Jembatan ini adalah pemetaan f dari G ke H.","Homomorfisma grup adalah pemetaan yang mempertahankan operasi grup. Homo berarti sama, morph berarti bentuk.","Rumusnya: f dari a bintang b sama dengan f a lingkaran f b. Operasi di ruas kiri terjadi di G, operasi di ruas kanan terjadi di H.","Artinya, mengoperasikan dua elemen di G lalu memetakannya, sama dengan memetakan keduanya lebih dulu lalu mengoperasikannya di H."],
+()=>`<div class="stk" style="justify-content:center;gap:2cqw">`+E(0,`<div class="m xl">${G('f')} : ${G('G')} → ${Hh('H')}</div>`,0)+E(1,`<div class="m big">homomorfisma = pemetaan yang <b>mempertahankan operasi</b><small>homo = sama · morph = bentuk</small></div>`,1)+E(2,`<div class="m xl">${G('f(a * b)')} = ${Hh('f(a) ∘ f(b)')}</div>`)+E(3,`<div class="m big">operasi di ${G('G')} lalu dipetakan = operasi bayangan di ${Hh('H')}</div>`)+`</div>`],
+["Aturan",["Mari kita lihat dua jalur perhitungan. Jalur pertama: operasikan a dan b di G, lalu petakan hasilnya.","Jalur kedua: petakan a dan b lebih dulu, lalu operasikan bayangannya di H.","Jika f homomorfisma, kedua jalur bertemu di elemen H yang sama.","Ada tiga syarat. Pertama, f memetakan setiap elemen G ke tepat satu elemen H. Kedua, rumus tadi berlaku untuk semua a dan b di G.","Ketiga, f tidak disyaratkan injektif maupun surjektif."],
+()=>`<div class="stk">`+E(0,`<div class="path"><small>Jalur 1</small>${Q(0,'a, b')} → ${Q(.5,G('a * b'))} → ${Q(1,G('f(a * b)'))}</div>`)+E(1,`<div class="path"><small>Jalur 2</small>${Q(0,'a, b')} → ${Q(.5,Hh('f(a), f(b)'))} → ${Q(1,Hh('f(a) ∘ f(b)'))}</div>`)+E(2,`<div class="m big meet">${G('f(a * b)')} = ${Hh('f(a) ∘ f(b)')} ✓</div>`)+`<div class="tri">`+E(3,`<div class="pn">① f memetakan setiap elemen G ke <b>tepat satu</b> elemen H</div>`)+E(3,`<div class="pn">② untuk setiap a, b ∈ G : f(a * b) = f(a) ∘ f(b)</div>`,null,'',.5)+E(4,`<div class="pn">③ f <b>tidak harus</b> injektif atau surjektif</div>`)+`</div></div>`],
+["2ᵐ",["Eksperimen pertama: pemetaan eksponensial, f dari m sama dengan dua pangkat m, dari bilangan real dengan penjumlahan ke bilangan real positif dengan perkalian.","Buktikan: f dari m tambah n sama dengan dua pangkat m tambah n. Dengan sifat pangkat, itu sama dengan dua pangkat m dikali dua pangkat n, yaitu f m dikali f n.","Kita uji dengan angka, m sama dengan 2 dan n sama dengan 3. Jalur kiri: dua tambah tiga sama dengan lima, dan dua pangkat lima sama dengan tiga puluh dua.","Jalur kanan: dua pangkat dua sama dengan empat, dua pangkat tiga sama dengan delapan, dan empat kali delapan sama dengan tiga puluh dua. Kedua jalur menghasilkan angka yang sama.","Jadi penjumlahan di G dipertahankan menjadi perkalian di H. Pemetaan ini memenuhi syarat homomorfisma."],
+()=>`<div class="stk" style="gap:1.2cqw">`+E(0,`<div class="m big">f : (ℝ, +) → (ℝ⁺, ×), &nbsp;${G('f(m)')} = 2<sup>m</sup></div>`)+`<div class="cols" style="width:100%;text-align:left">`+E(1,`<div class="pn g m prf">${Q(.1,'f(m + n) = 2<sup>m+n</sup>')}<br>${Q(.9,'= 2<sup>m</sup> × 2<sup>n</sup>')}<br>${Q(1.7,'= '+Hh('f(m) × f(n)')+' ✓')}</div>`)+`<div class="col">`+E(2,`<div class="pn g"><small>jalur kiri · m = 2, n = 3</small><div class="m">f(2 + 3) = f(5) = 2<sup>5</sup> = <b class="gc">32</b></div></div>`)+E(3,`<div class="pn h"><small>jalur kanan</small><div class="m">f(2) × f(3) = 2<sup>2</sup> × 2<sup>3</sup> = 4 × 8 = <b class="hc">32</b></div></div>`)+`</div></div>`+E(4,`<span class="badge">32 = 32 · memenuhi syarat homomorfisma ✓</span>`,null,'abs')+`</div>`],
+["x²",["Contoh kedua: f dari x sama dengan x kuadrat, dari bilangan real tak nol dengan perkalian ke bilangan real positif dengan perkalian.","Buktinya: f dari x kali y adalah x kali y dikuadratkan, sama dengan x kuadrat kali y kuadrat, yaitu f x kali f y.","Perhatikan min satu dan satu. Keduanya dipetakan ke satu. Jadi kernelnya adalah himpunan min satu dan satu, dan pemetaannya tidak injektif.","Namun setiap bilangan positif adalah kuadrat dari akarnya, sehingga image-nya seluruh bilangan real positif dan f surjektif. Homomorfisma tetap menjaga operasi walau tidak injektif."],
+()=>`<div class="stk" style="gap:1.2cqw">`+E(0,`<div class="m big">f : (ℝ∖{0}, ×) → (ℝ⁺, ×), &nbsp;${G('f(x)')} = x²</div>`)+`<div class="cols" style="width:100%;align-items:center">`+E(1,`<div class="pn g m prf">${Q(.1,'f(x × y) = (xy)²')}<br>${Q(.9,'= x²y²')}<br>${Q(1.7,'= '+Hh('f(x) × f(y)')+' ✓')}</div>`)+`<div class="col">`+E(2,`<div class="mp">${MAP(['−2','−1','1','2'],['1','4'],[[0,1],[1,0,1],[2,0,1],[3,1]])}</div>`)+E(3,`<div class="tgs"><span class="tg">Ker(f) = {−1, 1}</span><span class="tg">Im(f) = ℝ⁺</span><span class="tg">surjektif · tidak injektif</span></div>`)+`</div></div></div>`],
+["Kernel",["Sekarang kita temukan rahasia di balik jembatan: kernel, atau inti homomorfisma.","Kernel adalah himpunan elemen G yang dipetakan ke elemen identitas di H.","Kernel selalu merupakan subgrup dari G, selalu memuat identitas G, dan membantu menentukan apakah f injektif.","Contoh: f dari a sama dengan dua pangkat a, dari bilangan real dengan penjumlahan ke bilangan real tak nol dengan perkalian. Identitas H adalah satu, jadi kita cari a dengan dua pangkat a sama dengan satu.","Dua pangkat a sama dengan satu berarti dua pangkat a sama dengan dua pangkat nol, sehingga a sama dengan nol. Maka kernelnya hanya nol."],
+()=>`<div class="cols"><div class="col">`+E(0,`<h3 class="m big">${G('Kernel')} (inti)</h3>`)+E(1,`<div class="pn g m">Ker(f) = { a ∈ G | f(a) = e<sub>H</sub> }</div>`)+E(2,`<div class="tgs v"><span class="tg">subgrup dari G</span><span class="tg">selalu memuat e<sub>G</sub></span><span class="tg">penguji sifat injektif</span><span class="tg">PPT: f(n) = [n]₆ ⇒ Ker(f) = 6ℤ</span></div>`)+`</div><div class="col">`+E(3,`<div class="pn h">f : (ℝ, +) → (ℝ∖{0}, ×), f(a) = 2<sup>a</sup><small>identitas H adalah 1</small><div class="m">2<sup>a</sup> = 1</div></div>`)+E(4,`<div class="pn h m prf">${Q(.1,'2<sup>a</sup> = 2<sup>0</sup>')}<br>${Q(.9,'a = 0')}<br>${Q(1.7,G('Ker(f) = {0}'))}</div>`)+`</div></div>`],
+["Image",["Berikutnya image, atau daerah hasil, yaitu semua elemen H yang benar-benar menjadi hasil pemetaan.","Untuk f dari a sama dengan dua pangkat a, setiap hasilnya positif. Maka image f adalah bilangan real positif.","Jika kodomainnya bilangan real tak nol, bilangan negatif seperti min satu dan min dua tidak pernah terjangkau, sehingga f tidak surjektif.","Sebagai pembanding dari PPT: g dari k sama dengan dua k modulo enam hanya punya tiga hasil, yaitu nol, dua, dan empat, sehingga tidak surjektif ke bilangan bulat modulo enam."],
+()=>`<div class="cols" style="align-items:center"><div class="col">`+E(0,`<div class="pn g m">Im(f) = { f(a) | a ∈ G } ⊆ H</div>`)+E(1,`<div class="pn h">f(a) = 2<sup>a</sup> ⇒ 2<sup>a</sup> &gt; 0<div class="m">${Hh('Im(f) = ℝ⁺')}</div></div>`)+E(3,`<div class="pn"><small>pembanding (PPT)</small>g : ℤ → ℤ₆, g(k) = [2k]₆<br>Im(g) = {[0], [2], [4]} ≠ ℤ₆ → tidak surjektif</div>`)+`</div><div class="col">`+E(1,`<div class="mp">${MAP(['−2','−1','0','1','2'],['¼','½','1','2','4','−1','−2'],[[0,0],[1,1],[2,2],[3,3],[4,4]],[5,6])}</div>`)+E(2,`<div class="pn" style="text-align:center">−1 dan −2 ada di kodomain ℝ∖{0} tetapi <b>tak terjangkau</b> → f tidak surjektif</div>`)+`</div></div>`],
+["Inj/Surj",["Sekarang dua sifat yang perlu dibedakan. Injektif berarti jika f a sama dengan f b, maka a sama dengan b.","Untuk homomorfisma grup, f injektif jika dan hanya jika kernelnya hanya identitas. Pada diagram kiri, f dari n sama dengan tiga n: setiap elemen berbeda punya bayangan berbeda.","Surjektif berarti setiap elemen H punya prapeta di G, atau image sama dengan H. Pada diagram kanan semua kelas sisa terjangkau, tetapi nol dan enam punya bayangan yang sama.","Jadi homomorfisma tidak otomatis injektif, dan tidak otomatis surjektif. Coba klik elemen pada diagram untuk menelusuri pasangannya."],
+()=>`<div class="cols">`+E(0,`<div class="pn g"><h3>Injektif <small>f(n) = 3n, ℤ → ℤ</small></h3>f(a) = f(b) ⇒ a = b<br>${G('f injektif ⇔ Ker(f) = {e<sub>G</sub>}')}${E(1,`<div class="mp s">${MAP(['0','1','2','3'],['0','1','3','6','9'],[[0,0],[1,2],[2,3],[3,4]],[1])}</div>`)}</div>`)+E(2,`<div class="pn h"><h3>Surjektif <small>f(n) = [n]₆, ℤ → ℤ₆</small></h3>setiap elemen H punya prapeta<br>${Hh('Im(f) = H')}${E(2,`<div class="mp s">${MAP(['0','6','1','7','2'],['[0]','[1]','[2]'],[[0,0],[1,0],[2,1],[3,1],[4,2]])}</div>`,null,'',.3)}</div>`)+`</div>`+E(3,`<span class="badge">tidak otomatis injektif · tidak otomatis surjektif</span>`,null,'abs')],
+["Isomorf.",["Bagaimana bila kedua sifat itu terpenuhi bersamaan? Homomorfisma yang injektif dan surjektif disebut isomorfisma.","Pemetaan dua pangkat x dari bilangan real dengan penjumlahan ke bilangan real positif dengan perkalian adalah bijektif, sehingga kedua dunia terhubung sempurna.","Kita tulis G isomorfik dengan H. Nama dan elemennya boleh berbeda, tetapi pola operasinya setara.","Sebagai ringkasan istilah: homomorfisma mempertahankan operasi, monomorfisma adalah yang injektif, epimorfisma yang surjektif, dan isomorfisma yang bijektif."],
+()=>`<div class="stk" style="gap:1.1cqw">`+E(0,`<div class="m big">Homomorfisma + Injektif + Surjektif = <b class="gt">Isomorfisma</b></div>`)+E(1,`<div class="pn">f(x) = 2<sup>x</sup> : (ℝ, +) → (ℝ⁺, ×) &nbsp;·&nbsp; Ker(f) = {0}, Im(f) = ℝ⁺ ⇒ bijektif</div>`)+E(2,`<div class="m xl">${G('G')} ≅ ${Hh('H')}</div>`)+E(3,`<div class="four"><div class="pn"><b>Homomorfisma</b><br>mempertahankan operasi</div><div class="pn"><b>Monomorfisma</b><br>homomorfisma injektif</div><div class="pn"><b>Epimorfisma</b><br>homomorfisma surjektif</div><div class="pn"><b>Isomorfisma</b><br>homomorfisma bijektif</div></div>`)+`</div>`],
+["Tantangan",["Saatnya tantangan terakhir. Ada empat soal. Setelah soal muncul, luangkan waktu untuk berpikir sebelum pembahasan ditampilkan.",["Soal satu. Buktikan bahwa f dari x sama dengan tiga pangkat x, dari bilangan real dengan penjumlahan ke bilangan real positif dengan perkalian, adalah homomorfisma grup.",9000],"Pembahasan: f dari x tambah y sama dengan tiga pangkat x tambah y, yang sama dengan tiga pangkat x dikali tiga pangkat y. Terbukti.",["Soal dua. Untuk f tadi, tentukan kernel dan image, lalu periksa apakah f injektif dan surjektif.",8000],"Tiga pangkat x sama dengan satu hanya bila x sama dengan nol, jadi kernelnya nol. Imagenya seluruh bilangan real positif. Maka f injektif dan surjektif.",["Soal tiga. Diberikan g dari x sama dengan tiga x, pada bilangan real dengan penjumlahan. Tentukan kernel dan image, lalu periksa apakah g isomorfisma.",9000],"Tiga x sama dengan nol hanya untuk x sama dengan nol. Setiap bilangan real y adalah bayangan dari y per tiga. Jadi g bijektif dan merupakan isomorfisma.",["Soal empat. Diberikan h dari bidang real ke dirinya sendiri dengan penjumlahan, h dari x koma y sama dengan x koma nol. Tentukan kernel, image, serta sifat injektif dan surjektifnya.",9000],"Kernelnya semua pasangan dengan x sama dengan nol, yaitu sumbu y. Imagenya sumbu x. Karena kernel bukan hanya titik nol, h tidak injektif. Karena image bukan seluruh bidang, h tidak surjektif."],
+()=>`<div class="stack">`+E(0,`<div class="stk" style="justify-content:center"><div class="m xl gt">Tantangan Terakhir</div><div class="m big">4 soal · berpikirlah dulu sebelum pembahasan</div></div>`,0)+
+QA(1,`<b>Soal 1</b> · f : (ℝ, +) → (ℝ⁺, ×), f(x) = 3<sup>x</sup>. Buktikan bahwa f homomorfisma grup.`,`f(x + y) = 3<sup>x+y</sup> = 3<sup>x</sup> × 3<sup>y</sup> = f(x) × f(y) untuk semua x, y ∈ ℝ. ${Hh('Terbukti ✓')}`)+
+QA(3,`<b>Soal 2</b> · Untuk f(x) = 3<sup>x</sup>, tentukan Ker(f) dan Im(f). Apakah f injektif dan surjektif?`,`3<sup>x</sup> = 1 ⇔ x = 0, jadi Ker(f) = {0}. Im(f) = ℝ⁺ (setiap y &gt; 0 adalah 3<sup>log₃ y</sup>). Kernel trivial ⇒ injektif; Im(f) = ℝ⁺ ⇒ surjektif. ${Hh('f bijektif')}`)+
+QA(5,`<b>Soal 3</b> · g : (ℝ, +) → (ℝ, +), g(x) = 3x. Tentukan kernel dan image, lalu periksa apakah g isomorfisma.`,`g(x + y) = 3x + 3y = g(x) + g(y) ✓. 3x = 0 ⇔ x = 0, jadi Ker(g) = {0}. Setiap y ∈ ℝ adalah g(y/3), jadi Im(g) = ℝ. ${Hh('g bijektif ⇒ isomorfisma')}`)+
+QA(7,`<b>Soal 4</b> · h : (ℝ², +) → (ℝ², +), h(x, y) = (x, 0). Tentukan Ker(h), Im(h), serta sifat injektif dan surjektifnya.`,`Ker(h) = {(0, y) | y ∈ ℝ} (sumbu-y) · Im(h) = {(x, 0) | x ∈ ℝ} (sumbu-x). Tidak injektif: h(0, 1) = h(0, 2) = (0, 0). Tidak surjektif: (0, 1) tidak punya prapeta.`)+`</div>`],
+["Penutup",["Mari kita lihat kembali dua dunia kita. Kini G dan H terhubung oleh jembatan cahaya yang menjaga operasi.","Rangkumannya: homomorfisma mempertahankan operasi. Kernel adalah elemen G yang dipetakan ke identitas H. Image adalah himpunan hasil pemetaan. Injektif berkaitan dengan kernel yang hanya identitas, dan surjektif terjadi bila image sama dengan H. Isomorfisma adalah homomorfisma yang bijektif.","Memetakan elemen boleh berbeda, tetapi aturan operasi harus tetap terjaga.","Terima kasih telah menonton."],
+()=>`<div class="stack">`+E(1,`<ul class="sum"><li>${Q(0,'Homomorfisma mempertahankan operasi')}</li><li>${Q(.5,'Kernel: elemen G yang dipetakan ke identitas H')}</li><li>${Q(1,'Image: himpunan hasil pemetaan')}</li><li>${Q(1.5,'Injektif ⇔ Ker(f) = {e<sub>G</sub>}')}</li><li>${Q(2,'Surjektif ⇔ Im(f) = H')}</li><li>${Q(2.5,'Isomorfisma = homomorfisma bijektif')}</li></ul>`,1)+E(2,`<div class="quote">“Memetakan elemen boleh berbeda, tetapi aturan operasi harus tetap terjaga.”</div>`,2)+E(3,`<div class="end"><div class="m xl gt">THE END</div><p>THANK YOU FOR WATCHING</p></div>`)+`</div>`]];
+SC.forEach((s,i)=>{const b=document.createElement('button');b.className='step';b.textContent=s[0];b.onclick=()=>go(i);steps.appendChild(b)});
+const tx=(i,k)=>{const x=SC[i][1][k];return Array.isArray(x)?x[0]:x},mn=(i,k)=>{const x=SC[i][1][k];return Array.isArray(x)?x[1]:0};
+function ui(){pl.textContent=playing?'❚❚':'▶';vo.classList.toggle('on',voice)}
+function paint(){vis.querySelectorAll('.r').forEach(el=>{const a=+el.dataset.s,e=el.dataset.e==null?99:+el.dataset.e;el.classList.toggle('in',a<=K&&K<=e)});
+st.classList.toggle('mini',cur>0&&!(cur===11&&(K<1||K>2)));st.classList.toggle('s0',cur===0);document.body.classList.toggle('s0-b',cur===0);st.classList.toggle('bridge',cur>=2);
+const t=K>=0&&(cur>0||playing)?tx(cur,K):'';cap.textContent=t;cap.classList.toggle('show',!!t)}
+function step(k){clearTimeout(TM);SS&&SS.cancel();K=k;paint();const my=++tok,t=tx(cur,k);let need=voice?2:1;
+const fin=()=>{if(my!==tok||--need||!playing)return;k+1<SC[cur][1].length?step(k+1):cur<11?go(cur+1):(playing=false,ui())};
+TM=setTimeout(fin,Math.max(mn(cur,k),1800+t.length*68));
+if(voice){const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.rate=.93;u.onend=u.onerror=fin;setTimeout(()=>{if(my===tok)SS.speak(u)},200)}}
+function go(i){clearTimeout(TM);tok++;SS&&SS.cancel();cur=Math.max(0,Math.min(11,i));seen.add(cur);vis.innerHTML=SC[cur][2]();
+document.getElementById('sc0').classList.toggle('act',cur===0);st.classList.toggle('go',playing&&cur===0);
+[...steps.children].forEach((b,k)=>{b.classList.toggle('act',k===cur);b.classList.toggle('done',k!==cur&&seen.has(k))});
+prev.disabled=cur===0;next.disabled=cur===11;
+if(playing)step(0);else{K=SC[cur][1].length-1;paint()}location.hash=cur?'bagian-'+cur:''}
+pl.onclick=()=>{playing=!playing;if(playing){cur===11&&K>=3?go(0):step(Math.max(K,0))}else{clearTimeout(TM);tok++;SS&&SS.cancel()}ui()};
+vo.onclick=()=>{if(!SS)return;voice=!voice;if(!voice)SS.cancel();ui();if(playing)step(K)};
+document.getElementById('start').onclick=()=>{st.classList.add('go');playing=true;ui();step(0)};
+vis.addEventListener('click',e=>{const g=e.target.closest('.nd');if(!g)return;const sv=g.closest('svg'),i=g.dataset.i,L=g.classList.contains('l');
+sv.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));g.classList.add('sel');
+sv.querySelectorAll('.ed').forEach(p=>{const[a,b]=p.dataset.e.split('-');if((L?a:b)===i){p.classList.add('sel');sv.querySelectorAll('.nd.'+(L?'rr':'l')).forEach(n=>{if(n.dataset.i===(L?b:a))n.classList.add('sel')})}})});
+ui();
+function opening(){
+  if(openingDone)return;openingDone=true;
+  T=[setTimeout(()=>st.classList.add('on'),2200),setTimeout(()=>st.classList.add('title-in'),4600),
+     setTimeout(()=>st.classList.add('btn-in','nav-in'),6000)];
+}
+prev.onclick=()=>go(cur-1);next.onclick=()=>go(cur+1);
+
+addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();pl.click()}if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+/* particles */
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');let W,H,P=[];
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=cv.width=r.width*d;H=cv.height=r.height*d;}
+addEventListener('resize',size);size();
+for(let i=0;i<150;i++){const side=Math.random()<.5?0:1,w=Math.random()<.18;
+  P.push({x:Math.random(),y:Math.random(),r:.4+Math.random()*1.8,vx:(Math.random()-.5)*.00006,vy:-.00004-Math.random()*.00012,
+  c:w?'255,255,255':(Math.random()<.5?'34,224,255':'192,107,255'),a:.25+Math.random()*.75,ph:Math.random()*6.28,lag:Math.random()*.7})}
+let t0=performance.now();
+function draw(t){
+  const e=(t-t0)/1000;fade=Math.min(1,e/4);
+  cx.clearRect(0,0,W,H);cx.globalCompositeOperation='lighter';
+  for(const p of P){
+    p.x+=p.vx;p.y+=p.vy;if(p.y<-.02){p.y=1.02;p.x=Math.random()}
+    const k=Math.max(0,Math.min(1,(fade-p.lag*.5)/.5)),tw=.55+.45*Math.sin(e*1.3+p.ph),R=p.r*(W/1280)*(devicePixelRatio>1?1.6:1.2)*3;
+    const g=cx.createRadialGradient(p.x*W,p.y*H,0,p.x*W,p.y*H,R*3);
+    g.addColorStop(0,`rgba(${p.c},${p.a*tw*k})`);g.addColorStop(1,`rgba(${p.c},0)`);
+    cx.fillStyle=g;cx.beginPath();cx.arc(p.x*W,p.y*H,R*3,0,6.283);cx.fill();
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+go(0);opening();
+</script>
+</body>
+</html>
